@@ -1,0 +1,159 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8"/>
+  <meta name="viewport" content="width=device-width, initial-scale=1.0"/>
+  <title>Verify Certificate — DACVS</title>
+  <meta name="description" content="Instantly verify academic certificates on the blockchain. No registration required."/>
+  <link rel="stylesheet" href="../css/style.css"/>
+  <style>
+    .verify-hero {
+      text-align:center; padding:48px 0 32px;
+    }
+    .verify-hero h1 { font-size:clamp(1.6rem,4vw,2.5rem); margin-bottom:12px; }
+    .verify-hero p  { color:var(--text-3); max-width:520px; margin:0 auto; }
+    .method-tabs { display:flex; gap:4px; background:var(--bg-surface);
+      border:1px solid var(--border); border-radius:var(--radius-s); padding:4px;
+      max-width:360px; margin:32px auto 0; }
+    .method-tab { flex:1; padding:8px 16px; border-radius:6px; font-size:.85rem; font-weight:600;
+      text-align:center; cursor:pointer; color:var(--text-3); transition:all .2s; border:none; background:none; }
+    .method-tab.active { background:var(--accent); color:#fff; }
+    .verify-box { max-width:600px; margin:24px auto; }
+    .history-item {
+      display:flex; align-items:center; gap:12px;
+      padding:12px 16px; border-bottom:1px solid var(--border);
+      font-size:.85rem; cursor:pointer; transition:background .15s;
+    }
+    .history-item:hover { background:var(--bg-surface); }
+    .history-item:last-child { border-bottom:none; }
+    .h-icon { font-size:1.2rem; }
+    .h-text { flex:1; }
+    .h-time { color:var(--text-4); font-size:.75rem; }
+  </style>
+</head>
+<body>
+<div class="page-wrap">
+
+  <aside class="sidebar">
+    <div class="sidebar-logo">
+      <div class="logo-icon">🔍</div>
+      <div><div class="logo-text">Verify Portal</div><div class="logo-sub">Employer / Verifier</div></div>
+    </div>
+    <nav class="sidebar-nav">
+      <div class="nav-label">Verification</div>
+      <div class="nav-item active" onclick="showSection('verify',this)">
+        <span class="nav-icon">🔍</span> Verify Certificate
+      </div>
+      <div class="nav-item" onclick="showSection('history',this)">
+        <span class="nav-icon">🕓</span> Search History
+      </div>
+      <div class="nav-label">Info</div>
+      <div class="nav-item" onclick="window.location.href='../index.html'">
+        <span class="nav-icon">🏠</span> Back to Home
+      </div>
+    </nav>
+    <div class="sidebar-footer">
+      <div class="alert alert-info" style="margin:0;font-size:.75rem;padding:10px 12px">
+        ℹ️ No wallet needed for verification. Blockchain reads are free.
+      </div>
+    </div>
+  </aside>
+
+  <main class="main-content">
+
+    <!-- VERIFY -->
+    <div id="sec-verify">
+      <div class="verify-hero">
+        <h1>🔍 Verify Academic Certificate</h1>
+        <p>Instantly verify the authenticity of any certificate on the Ethereum blockchain. No account required.</p>
+        <div class="method-tabs">
+          <button class="method-tab active" id="tab-id"   onclick="switchTab('id')">By Certificate ID</button>
+          <button class="method-tab"        id="tab-hash" onclick="switchTab('hash')">By IPFS Hash</button>
+          <button class="method-tab"        id="tab-file" onclick="switchTab('file')">By File Upload</button>
+        </div>
+      </div>
+
+      <div class="verify-box">
+
+        <!-- By ID -->
+        <div id="method-id" class="card">
+          <div class="card-header">
+            <span class="card-title"><span class="icon">🆔</span> Verify by Certificate ID</span>
+          </div>
+          <div class="form-group">
+            <label class="form-label">Certificate ID *</label>
+            <div style="display:flex;gap:8px">
+              <input class="form-control" id="v-cert-id" type="number" min="1"
+                     placeholder="Enter certificate ID (e.g. 1)"
+                     onkeydown="if(event.key==='Enter') verifyById()"/>
+              <button class="btn btn-primary" id="verify-id-btn" onclick="verifyById()">
+                🔍 Verify
+              </button>
+            </div>
+            <div class="form-hint">The numeric ID assigned when the certificate was issued</div>
+          </div>
+          <div id="result-id"></div>
+        </div>
+
+        <!-- By Hash -->
+        <div id="method-hash" class="card" style="display:none">
+          <div class="card-header">
+            <span class="card-title"><span class="icon">🗂️</span> Verify by IPFS Hash</span>
+          </div>
+          <div class="form-group">
+            <label class="form-label">IPFS Hash (CID)</label>
+            <div style="display:flex;gap:8px">
+              <input class="form-control" id="v-hash" placeholder="Qm... or bafy..."
+                     onkeydown="if(event.key==='Enter') verifyByHash()"/>
+              <button class="btn btn-primary" onclick="verifyByHash()">🔍 Verify</button>
+            </div>
+            <div class="form-hint">Paste the IPFS CID of the certificate PDF</div>
+          </div>
+          <div id="result-hash"></div>
+        </div>
+
+        <!-- By File Upload -->
+        <div id="method-file" class="card" style="display:none">
+          <div class="card-header">
+            <span class="card-title"><span class="icon">📤</span> Verify by File Upload</span>
+          </div>
+          <div class="alert alert-info">
+            <span>ℹ️</span>
+            <span>Upload the certificate PDF. We will securely compute its hash and compare it with the blockchain records.</span>
+          </div>
+          <div class="file-drop" id="verify-drop-zone" onclick="document.getElementById('v-file').click()"
+               ondragover="event.preventDefault(); this.classList.add('dragover')" 
+               ondragleave="this.classList.remove('dragover')" 
+               ondrop="event.preventDefault(); this.classList.remove('dragover'); verifyByFile(event.dataTransfer.files[0])">
+            <div class="drop-icon">📄</div>
+            <p><strong>Click to upload</strong> or drag & drop certificate PDF</p>
+          </div>
+          <input type="file" id="v-file" accept=".pdf" style="display:none" onchange="verifyByFile(this.files[0])"/>
+          <div id="result-file"></div>
+        </div>
+
+      </div>
+    </div>
+
+    <!-- HISTORY -->
+    <div id="sec-history" style="display:none">
+      <div class="dash-header">
+        <div class="dash-title"><h2>Search History</h2><p>Your recent verification lookups (stored locally)</p></div>
+        <button class="btn btn-ghost btn-sm" onclick="clearHistory()">🗑️ Clear</button>
+      </div>
+      <div class="card">
+        <div id="history-list"></div>
+      </div>
+    </div>
+
+  </main>
+</div>
+
+<script src="https://cdnjs.cloudflare.com/ajax/libs/ethers/6.7.0/ethers.umd.min.js"></script>
+<script src="../js/config.js"></script>
+<script src="../js/web3.js"></script>
+<script src="../js/ipfs.js"></script>
+<script src="../js/utils.js"></script>
+<script src="employer.js"></script>
+</body>
+</html>

@@ -1,0 +1,234 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8"/>
+  <meta name="viewport" content="width=device-width, initial-scale=1.0"/>
+  <title>University Dashboard — DACVS</title>
+  <link rel="stylesheet" href="../css/style.css"/>
+</head>
+<body>
+<div class="page-wrap">
+
+  <!-- Sidebar -->
+  <aside class="sidebar">
+    <div class="sidebar-logo">
+      <div class="logo-icon">🏛️</div>
+      <div>
+        <div class="logo-text" id="uni-name-sidebar">University</div>
+        <div class="logo-sub">Authorized Issuer</div>
+      </div>
+    </div>
+    <nav class="sidebar-nav">
+      <div class="nav-label">Dashboard</div>
+      <div class="nav-item active" onclick="showSection('overview',this)">
+        <span class="nav-icon">📊</span> Overview
+      </div>
+      <div class="nav-item" onclick="showSection('issue',this)">
+        <span class="nav-icon">📝</span> Issue Certificate
+      </div>
+      <div class="nav-item" onclick="showSection('issued',this)">
+        <span class="nav-icon">📜</span> Issued Certificates
+      </div>
+      <div class="nav-label">Account</div>
+      <div class="nav-item" onclick="window.location.href='../index.html'">
+        <span class="nav-icon">🏠</span> Home
+      </div>
+      <div class="nav-item" onclick="window.location.href='../index.html'">
+        <span class="nav-icon">🚪</span> Disconnect
+      </div>
+    </nav>
+    <div class="sidebar-footer" id="wallet-badge"></div>
+  </aside>
+
+  <!-- Main Content -->
+  <main class="main-content">
+
+    <!-- OVERVIEW -->
+    <div id="sec-overview">
+      <div class="dash-header">
+        <div class="dash-title">
+          <h2>University Dashboard</h2>
+          <p>Issue and manage academic certificates on the blockchain</p>
+        </div>
+        <button class="btn btn-ghost btn-sm" onclick="loadOverview()">↻ Refresh</button>
+      </div>
+
+      <div class="stats-grid">
+        <div class="stat-card">
+          <div class="stat-label">Total Issued</div>
+          <div class="stat-value" id="s-total">—</div>
+          <div class="stat-sub">All time</div>
+          <div class="stat-icon">📜</div>
+        </div>
+        <div class="stat-card">
+          <div class="stat-label">Active Certificates</div>
+          <div class="stat-value" style="color:var(--green)" id="s-active">—</div>
+          <div class="stat-sub">Not revoked</div>
+          <div class="stat-icon">✅</div>
+        </div>
+        <div class="stat-card">
+          <div class="stat-label">Revoked</div>
+          <div class="stat-value" style="color:var(--red)" id="s-revoked">—</div>
+          <div class="stat-sub">Invalidated</div>
+          <div class="stat-icon">🚫</div>
+        </div>
+        <div class="stat-card">
+          <div class="stat-label">Your Wallet</div>
+          <div class="stat-value" style="font-size:.85rem;padding-top:8px" id="s-wallet">—</div>
+          <div class="stat-sub">Issuer identity</div>
+          <div class="stat-icon">🦊</div>
+        </div>
+      </div>
+
+      <div class="card">
+        <div class="card-header">
+          <span class="card-title"><span class="icon">📜</span> Recent Certificates</span>
+          <button class="btn btn-primary btn-sm" onclick="showSection('issue',null)">+ Issue New</button>
+        </div>
+        <div id="recent-certs-wrap">
+          <div class="empty-state"><div class="loading-spinner" style="margin:0 auto"></div></div>
+        </div>
+      </div>
+    </div>
+
+    <!-- ISSUE CERTIFICATE -->
+    <div id="sec-issue" style="display:none">
+      <div class="dash-header">
+        <div class="dash-title">
+          <h2>Issue Certificate</h2>
+          <p>Upload to IPFS and record on blockchain</p>
+        </div>
+      </div>
+
+      <!-- Progress Steps -->
+      <div class="steps" id="issue-steps">
+        <div class="step active" id="step1"><div class="step-dot">1</div><div class="step-label">Fill Details</div></div>
+        <div class="step" id="step2"><div class="step-dot">2</div><div class="step-label">Upload PDF</div></div>
+        <div class="step" id="step3"><div class="step-dot">3</div><div class="step-label">Confirm TX</div></div>
+        <div class="step" id="step4"><div class="step-dot">4</div><div class="step-label">Done</div></div>
+      </div>
+
+      <div class="card" style="max-width:640px">
+
+        <!-- Step 1: Details -->
+        <div id="issue-step-1">
+          <div class="section-title">Student Information</div>
+          <div class="form-group">
+            <label class="form-label">Student Wallet Address *</label>
+            <input class="form-control" id="f-wallet" placeholder="0x..." />
+            <div class="form-hint">The student's MetaMask/Ethereum wallet address</div>
+          </div>
+          <div class="form-row">
+            <div class="form-group">
+              <label class="form-label">Student Full Name *</label>
+              <input class="form-control" id="f-name" placeholder="Muhammad Hassam"/>
+            </div>
+            <div class="form-group">
+              <label class="form-label">Graduation Year *</label>
+              <input class="form-control" id="f-year" type="number" placeholder="2024" min="1990" max="2100"/>
+            </div>
+          </div>
+          <div class="section-title">Academic Details</div>
+          <div class="form-row">
+            <div class="form-group">
+              <label class="form-label">Degree Title *</label>
+              <select class="form-control" id="f-degree">
+                <option value="">Select degree...</option>
+                <option>Bachelor of Science (BS)</option>
+                <option>Master of Science (MS)</option>
+                <option>Doctor of Philosophy (PhD)</option>
+                <option>Bachelor of Engineering (BE)</option>
+                <option>Master of Business Administration (MBA)</option>
+                <option>Associate Degree</option>
+                <option>Diploma</option>
+              </select>
+            </div>
+            <div class="form-group">
+              <label class="form-label">Program / Specialization *</label>
+              <input class="form-control" id="f-program" placeholder="Computer Science"/>
+            </div>
+          </div>
+          <button class="btn btn-primary" onclick="goToStep2()">Next: Upload PDF →</button>
+        </div>
+
+        <!-- Step 2: File Upload -->
+        <div id="issue-step-2" style="display:none">
+          <div class="section-title">Certificate Document</div>
+          <div class="file-drop" id="drop-zone" onclick="document.getElementById('cert-file').click()"
+               ondragover="handleDragOver(event)" ondragleave="handleDragLeave(event)" ondrop="handleDrop(event)">
+            <div class="drop-icon">📄</div>
+            <p><strong>Click to upload</strong> or drag & drop</p>
+            <p style="margin-top:4px;font-size:.75rem">PDF files only — max 10MB</p>
+          </div>
+          <input type="file" id="cert-file" accept=".pdf" style="display:none" onchange="handleFileSelect(this.files[0])"/>
+          <div id="file-info" style="display:none" class="file-selected">
+            <span>📄</span>
+            <span id="file-name">—</span>
+            <span id="file-size" style="color:var(--text-3);margin-left:auto"></span>
+            <button class="btn btn-sm btn-ghost" onclick="clearFile()">✕</button>
+          </div>
+          <div id="ipfs-status" style="display:none" class="alert alert-success" style="margin-top:8px">
+            ✅ Uploaded to IPFS: <code id="ipfs-hash-display"></code>
+          </div>
+          <div style="display:flex;gap:10px;margin-top:16px">
+            <button class="btn btn-ghost" onclick="backToStep1()">← Back</button>
+            <button class="btn btn-primary" id="upload-btn" onclick="uploadToIPFS()">📤 Upload to IPFS</button>
+          </div>
+        </div>
+
+        <!-- Step 3: Confirm -->
+        <div id="issue-step-3" style="display:none">
+          <div class="section-title">Review & Confirm</div>
+          <div id="confirm-preview" style="background:var(--bg-surface);border:1px solid var(--border);border-radius:var(--radius);padding:20px;margin-bottom:16px"></div>
+          <div class="alert alert-warning">
+            <span>⚠️</span>
+            <span>This action will write to the blockchain and requires a small gas fee. Certificates cannot be edited after issuance.</span>
+          </div>
+          <div style="display:flex;gap:10px">
+            <button class="btn btn-ghost" onclick="backToStep2()">← Back</button>
+            <button class="btn btn-success" id="issue-btn" onclick="issueCertificate()">✅ Issue Certificate</button>
+          </div>
+        </div>
+
+        <!-- Step 4: Success -->
+        <div id="issue-step-4" style="display:none;text-align:center;padding:24px">
+          <div style="font-size:3.5rem;margin-bottom:16px">🎉</div>
+          <h3>Certificate Issued Successfully!</h3>
+          <p style="margin:8px 0 16px">The certificate has been recorded on the Ethereum blockchain.</p>
+          <div id="success-cert-id" style="background:var(--bg-surface);border:1px solid var(--green);border-radius:var(--radius-s);padding:12px;margin-bottom:20px;font-family:monospace;font-size:.9rem;color:var(--green)"></div>
+          <div style="display:flex;gap:10px;justify-content:center">
+            <button class="btn btn-primary" onclick="resetForm()">Issue Another</button>
+            <button class="btn btn-ghost" onclick="showSection('issued',null)">View All →</button>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <!-- ISSUED CERTIFICATES -->
+    <div id="sec-issued" style="display:none">
+      <div class="dash-header">
+        <div class="dash-title"><h2>Issued Certificates</h2><p>All certificates issued by your institution</p></div>
+        <button class="btn btn-primary btn-sm" onclick="showSection('issue',null)">+ Issue New</button>
+      </div>
+      <div class="card">
+        <div class="search-bar" style="margin-bottom:16px">
+          <span class="search-icon">🔍</span>
+          <input placeholder="Search by student name..." id="uni-search" oninput="filterCerts(this.value)"/>
+        </div>
+        <div id="issued-list">
+          <div class="empty-state"><div class="loading-spinner" style="margin:0 auto"></div></div>
+        </div>
+      </div>
+    </div>
+
+  </main>
+</div>
+
+<script src="https://cdnjs.cloudflare.com/ajax/libs/ethers/6.7.0/ethers.umd.min.js"></script>
+<script src="../js/config.js"></script>
+<script src="../js/web3.js"></script>
+<script src="../js/ipfs.js"></script>
+<script src="../js/utils.js"></script>
+<script src="university.js"></script>
+</body>
+</html>

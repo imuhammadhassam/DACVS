@@ -1,0 +1,401 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>DACVS — Decentralized Academic Credential Verification System</title>
+  <meta name="description" content="Blockchain-powered academic credential verification. Issue, store, and verify degrees securely on Ethereum." />
+  <link rel="stylesheet" href="css/style.css" />
+  <style>
+    /* Landing-page specific */
+    body { background: var(--bg-base); }
+
+    /* ── Hero ── */
+    .hero {
+      min-height: 100vh; display: flex; align-items: center;
+      position: relative; overflow: hidden;
+    }
+    .hero-bg {
+      position: absolute; inset: 0; z-index: 0;
+      background: radial-gradient(ellipse 80% 60% at 50% -10%, rgba(99,102,241,.3) 0%, transparent 70%),
+                  radial-gradient(ellipse 50% 40% at 80% 80%, rgba(16,185,129,.15) 0%, transparent 60%);
+    }
+    .hero-grid {
+      position: absolute; inset: 0; z-index: 0;
+      background-image: linear-gradient(var(--border) 1px, transparent 1px),
+                        linear-gradient(90deg, var(--border) 1px, transparent 1px);
+      background-size: 60px 60px; opacity: .35;
+    }
+    .hero .container {
+      position: relative; z-index: 1;
+      display: grid; grid-template-columns: 1fr 1fr; gap: 60px;
+      align-items: center; padding-top: 80px; padding-bottom: 80px;
+    }
+    .hero-badge {
+      display: inline-flex; align-items: center; gap: 8px;
+      background: rgba(99,102,241,.12); border: 1px solid rgba(99,102,241,.3);
+      color: var(--accent-s); padding: 6px 14px; border-radius: 99px;
+      font-size: .78rem; font-weight: 600; margin-bottom: 20px;
+      letter-spacing: .05em;
+    }
+    .hero-badge span { width:6px; height:6px; border-radius:50%; background:var(--accent); animation: pulse 2s infinite; }
+    .hero h1 { margin-bottom: 20px; }
+    .hero h1 em { font-style:normal; color:var(--accent-s); }
+    .hero-desc { font-size: 1.05rem; color: var(--text-2); margin-bottom: 32px; max-width: 480px; }
+    .hero-cta { display:flex; gap:12px; flex-wrap:wrap; margin-bottom:40px; }
+    .hero-stats { display:flex; gap:28px; flex-wrap:wrap; }
+    .hero-stat .num { font-size:1.6rem; font-weight:800; font-family:var(--font-head); }
+    .hero-stat .lbl { font-size:.75rem; color:var(--text-3); }
+
+    /* ── Role Cards ── */
+    .role-section { padding: 80px 0; }
+    .role-section .section-head { text-align:center; margin-bottom:48px; }
+    .role-section .section-head p { max-width:560px; margin:10px auto 0; color:var(--text-3); }
+    .roles-grid { display:grid; grid-template-columns: repeat(auto-fit,minmax(240px,1fr)); gap:20px; }
+    .role-card {
+      background:var(--bg-card); border:1px solid var(--border);
+      border-radius:var(--radius-l); padding:32px 24px; text-align:center;
+      cursor:pointer; transition:all .25s; position:relative; overflow:hidden;
+    }
+    .role-card::before {
+      content:''; position:absolute; inset:0;
+      background:var(--card-glow,rgba(99,102,241,.05));
+      opacity:0; transition:opacity .25s;
+    }
+    .role-card:hover { transform:translateY(-6px); border-color:var(--card-color,var(--accent)); box-shadow:0 0 40px var(--card-glow,rgba(99,102,241,.2)); }
+    .role-card:hover::before { opacity:1; }
+    .role-icon { font-size:2.6rem; margin-bottom:16px; }
+    .role-card h3 { font-size:1.1rem; margin-bottom:8px; }
+    .role-card p { font-size:.82rem; color:var(--text-3); line-height:1.6; margin-bottom:20px; }
+    .role-btn {
+      display:inline-flex; align-items:center; gap:6px;
+      padding:8px 20px; border-radius:99px; font-size:.8rem; font-weight:600;
+      border:1px solid var(--card-color,var(--accent));
+      color:var(--card-color,var(--accent)); background:transparent;
+      cursor:pointer; transition:all .2s;
+    }
+    .role-card:hover .role-btn { background:var(--card-color,var(--accent)); color:#fff; }
+
+    /* ── Features ── */
+    .features { padding:80px 0; background:var(--bg-card); border-top:1px solid var(--border); border-bottom:1px solid var(--border); }
+    .features-grid { display:grid; grid-template-columns:repeat(auto-fit,minmax(200px,1fr)); gap:24px; margin-top:48px; }
+    .feat-item { text-align:center; padding:24px 16px; }
+    .feat-icon { font-size:2rem; margin-bottom:12px; }
+    .feat-item h4 { font-size:.95rem; margin-bottom:6px; }
+    .feat-item p  { font-size:.8rem; color:var(--text-3); }
+
+    /* ── Navbar ── */
+    .navbar {
+      position:fixed; top:0; left:0; right:0; z-index:100;
+      padding:16px 0; backdrop-filter:blur(20px);
+      background:rgba(8,11,20,.7); border-bottom:1px solid rgba(31,41,55,.5);
+      transition:background .3s;
+    }
+    .navbar .container { display:flex; align-items:center; justify-content:space-between; }
+    .nav-brand { display:flex; align-items:center; gap:10px; font-family:var(--font-head); font-weight:700; }
+    .nav-brand .brand-icon {
+      width:34px; height:34px; border-radius:8px;
+      background:linear-gradient(135deg,var(--accent),#818cf8);
+      display:flex; align-items:center; justify-content:center; font-size:16px;
+    }
+    .nav-links { display:flex; gap:24px; align-items:center; }
+    .nav-links a { color:var(--text-3); font-size:.875rem; font-weight:500; transition:color .2s; }
+    .nav-links a:hover { color:var(--text-1); }
+
+    /* ── Demo Banner ── */
+    .demo-banner {
+      background:linear-gradient(90deg,rgba(99,102,241,.2),rgba(16,185,129,.2));
+      border:1px solid rgba(99,102,241,.3); border-radius:var(--radius);
+      padding:16px 24px; display:flex; align-items:center; gap:12px;
+      margin:24px auto 0; max-width:600px;
+    }
+    .demo-banner p { font-size:.85rem; color:var(--text-2); margin:0; }
+
+    /* ── Hero Visual ── */
+    .hero-visual { position:relative; }
+    .hero-mockup {
+      background:var(--bg-card); border:1px solid var(--border);
+      border-radius:var(--radius-l); padding:24px; box-shadow:var(--shadow-l);
+      animation: float 4s ease-in-out infinite;
+    }
+    @keyframes float {
+      0%,100% { transform:translateY(0); }
+      50%      { transform:translateY(-12px); }
+    }
+    .mockup-bar { display:flex; gap:6px; margin-bottom:16px; }
+    .mockup-dot { width:10px; height:10px; border-radius:50%; }
+    .mockup-cert {
+      background:var(--bg-surface); border:1px solid var(--border);
+      border-radius:var(--radius); padding:16px;
+      border-left:4px solid var(--green); margin-bottom:10px;
+    }
+    .mockup-cert .mc-name { font-weight:700; font-family:var(--font-head); font-size:.95rem; }
+    .mockup-cert .mc-deg  { font-size:.75rem; color:var(--accent-s); margin:2px 0 8px; }
+    .mockup-cert .mc-row  { display:flex; justify-content:space-between; font-size:.72rem; color:var(--text-3); }
+    .mockup-valid {
+      display:flex; align-items:center; gap:8px;
+      background:rgba(16,185,129,.1); border:1px solid rgba(16,185,129,.3);
+      border-radius:var(--radius-s); padding:10px 14px; font-size:.8rem;
+      color:var(--green); font-weight:600; margin-top:10px;
+    }
+    .float-badge {
+      position:absolute; background:var(--bg-surface); border:1px solid var(--border);
+      border-radius:var(--radius-s); padding:8px 14px; font-size:.75rem;
+      box-shadow:var(--shadow); animation: float 3s ease-in-out infinite;
+    }
+    .float-badge.fb1 { top:-20px; right:-20px; animation-delay:.5s; }
+    .float-badge.fb2 { bottom:-20px; left:-20px; animation-delay:1s; }
+
+    /* ── Footer ── */
+    footer { padding:40px 0; border-top:1px solid var(--border); text-align:center; }
+    footer p { color:var(--text-4); font-size:.8rem; }
+
+    @media(max-width:900px) {
+      .hero .container { grid-template-columns:1fr; }
+      .hero-visual { display:none; }
+    }
+  </style>
+</head>
+<body>
+
+<!-- Navbar -->
+<nav class="navbar" id="navbar">
+  <div class="container">
+    <div class="nav-brand">
+      <div class="brand-icon">🎓</div>
+      <span>DACVS</span>
+    </div>
+    <div class="nav-links">
+      <a href="#roles">Roles</a>
+      <a href="#features">Features</a>
+      <a href="employer/dashboard.html">Verify</a>
+      <button class="btn btn-primary btn-sm" id="connect-nav-btn" onclick="connectAndRoute()">
+        🦊 Connect Wallet
+      </button>
+    </div>
+  </div>
+</nav>
+
+<!-- Hero -->
+<section class="hero">
+  <div class="hero-bg"></div>
+  <div class="hero-grid"></div>
+  <div class="container">
+    <div class="hero-left fade-in">
+      <div class="hero-badge">
+        <span></span> Powered by Ethereum Blockchain
+      </div>
+      <h1>Academic Credentials, <em>Verified Forever</em></h1>
+      <p class="hero-desc">
+        A decentralized system for issuing, storing, and verifying academic certificates — tamper-proof, instant, and globally accessible via blockchain.
+      </p>
+      <div class="hero-cta">
+        <button class="btn btn-primary btn-lg" onclick="connectAndRoute()">
+          🦊 Connect MetaMask
+        </button>
+        <a href="employer/dashboard.html" class="btn btn-ghost btn-lg">
+          🔍 Verify a Certificate
+        </a>
+      </div>
+      <div class="hero-stats">
+        <div class="hero-stat">
+          <div class="num" style="color:var(--accent-s)" id="stat-certs">—</div>
+          <div class="lbl">Certificates Issued</div>
+        </div>
+        <div class="hero-stat">
+          <div class="num" style="color:var(--green)" id="stat-unis">—</div>
+          <div class="lbl">Universities</div>
+        </div>
+        <div class="hero-stat">
+          <div class="num" style="color:var(--amber)">0s</div>
+          <div class="lbl">Verification Time</div>
+        </div>
+      </div>
+    </div>
+
+    <div class="hero-visual fade-in">
+      <div style="position:relative; padding:20px;">
+        <div class="float-badge fb1">✓ Blockchain Verified</div>
+        <div class="float-badge fb2">🔒 Tamper-Proof</div>
+        <div class="hero-mockup">
+          <div class="mockup-bar">
+            <div class="mockup-dot" style="background:#ef4444"></div>
+            <div class="mockup-dot" style="background:#f59e0b"></div>
+            <div class="mockup-dot" style="background:#10b981"></div>
+          </div>
+          <div style="font-size:.65rem;color:var(--text-4);margin-bottom:12px;">DACVS Certificate Viewer</div>
+          <div class="mockup-cert">
+            <div class="mc-name">Muhammad Hassam</div>
+            <div class="mc-deg">Bachelor of Computer Science</div>
+            <div class="mc-row">
+              <span>Air University, Islamabad</span>
+              <span>2024</span>
+            </div>
+          </div>
+          <div class="mockup-cert">
+            <div class="mc-name">Ali Mustafa</div>
+            <div class="mc-deg">Bachelor of Software Engineering</div>
+            <div class="mc-row">
+              <span>Air University, Islamabad</span>
+              <span>2024</span>
+            </div>
+          </div>
+          <div class="mockup-valid">
+            ✓ Certificate Verified on Ethereum Blockchain
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- Role Selection -->
+<section class="role-section" id="roles">
+  <div class="container">
+    <div class="section-head">
+      <h2>Choose Your Role</h2>
+      <p>Connect your MetaMask wallet and access your role-specific dashboard</p>
+    </div>
+    <div class="roles-grid">
+
+      <div class="role-card" style="--card-color:#f59e0b;--card-glow:rgba(245,158,11,.15)"
+           onclick="goTo('admin/dashboard.html')">
+        <div class="role-icon">👑</div>
+        <h3>Super Admin</h3>
+        <p>Manage the entire system. Register universities, monitor activity, and maintain platform integrity.</p>
+        <button class="role-btn">Admin Dashboard →</button>
+      </div>
+
+      <div class="role-card" style="--card-color:#6366f1;--card-glow:rgba(99,102,241,.15)"
+           onclick="goTo('university/dashboard.html')">
+        <div class="role-icon">🏛️</div>
+        <h3>University</h3>
+        <p>Issue digital certificates to students, manage issued credentials, and revoke when necessary.</p>
+        <button class="role-btn">University Dashboard →</button>
+      </div>
+
+      <div class="role-card" style="--card-color:#10b981;--card-glow:rgba(16,185,129,.15)"
+           onclick="goTo('student/dashboard.html')">
+        <div class="role-icon">🎓</div>
+        <h3>Student</h3>
+        <p>Access your blockchain-verified certificates, download documents, and share verification links.</p>
+        <button class="role-btn">Student Dashboard →</button>
+      </div>
+
+      <div class="role-card" style="--card-color:#3b82f6;--card-glow:rgba(59,130,246,.15)"
+           onclick="goTo('employer/dashboard.html')">
+        <div class="role-icon">🔍</div>
+        <h3>Employer / Verifier</h3>
+        <p>Instantly verify any certificate by ID or file upload. No registration required.</p>
+        <button class="role-btn">Verify Now →</button>
+      </div>
+
+    </div>
+
+    <div class="demo-banner">
+      <span style="font-size:1.2rem">⚠️</span>
+      <p>
+        <strong>Setup Required:</strong> Deploy <code>contracts/DACVS.sol</code> on Remix IDE, then add your contract address to <code>js/config.js</code>.
+        <a href="#" style="color:var(--accent-s)"> See setup guide ↓</a>
+      </p>
+    </div>
+  </div>
+</section>
+
+<!-- Features -->
+<section class="features" id="features">
+  <div class="container">
+    <div class="section-head" style="text-align:center">
+      <h2>Why DACVS?</h2>
+      <p style="max-width:500px;margin:10px auto 0;color:var(--text-3)">Built on battle-tested blockchain technology for maximum trust and transparency</p>
+    </div>
+    <div class="features-grid">
+      <div class="feat-item">
+        <div class="feat-icon">⛓️</div>
+        <h4>Immutable Records</h4>
+        <p>Once issued, certificates are permanently stored on Ethereum — no one can alter or delete them.</p>
+      </div>
+      <div class="feat-item">
+        <div class="feat-icon">📜</div>
+        <h4>Smart Contracts</h4>
+        <p>Automated access control ensures only authorized universities can issue credentials.</p>
+      </div>
+      <div class="feat-item">
+        <div class="feat-icon">🗂️</div>
+        <h4>IPFS Storage</h4>
+        <p>Certificate PDFs are stored on decentralized IPFS, accessible anytime from anywhere.</p>
+      </div>
+      <div class="feat-item">
+        <div class="feat-icon">🦊</div>
+        <h4>MetaMask Auth</h4>
+        <p>No passwords. Your wallet is your identity — secure, decentralized, and self-sovereign.</p>
+      </div>
+      <div class="feat-item">
+        <div class="feat-icon">⚡</div>
+        <h4>Instant Verify</h4>
+        <p>Verify any certificate in seconds by entering a certificate ID or uploading the PDF.</p>
+      </div>
+      <div class="feat-item">
+        <div class="feat-icon">🌐</div>
+        <h4>Global Access</h4>
+        <p>No geographic boundaries. Any employer worldwide can verify credentials instantly.</p>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- Footer -->
+<footer>
+  <div class="container">
+    <p>DACVS — Decentralized Academic Credential Verification System</p>
+    <p style="margin-top:4px">Air University, Department of Computer Science · Blockchain Project 2024</p>
+    <p style="margin-top:4px">Team: Khawaja Moin-ud-Din · Ali Mustafa · Muhammad Hassam</p>
+  </div>
+</footer>
+
+<!-- Scripts -->
+<script src="https://cdnjs.cloudflare.com/ajax/libs/ethers/6.7.0/ethers.umd.min.js"></script>
+<script src="js/config.js"></script>
+<script src="js/web3.js"></script>
+<script src="js/utils.js"></script>
+<script>
+  // Sticky navbar
+  window.addEventListener('scroll', () => {
+    document.getElementById('navbar').style.background =
+      window.scrollY > 50 ? 'rgba(8,11,20,.95)' : 'rgba(8,11,20,.7)';
+  });
+
+  function goTo(path) { window.location.href = path; }
+
+  async function connectAndRoute() {
+    if (!dacvsWeb3.isConfigured()) {
+      showToast('Contract not deployed yet. Please set up js/config.js first.', 'warning', 5000);
+      return;
+    }
+    try {
+      showLoading('Connecting MetaMask...');
+      const { role } = await dacvsWeb3.connect();
+      hideLoading();
+      showToast(`Connected as ${role}! Redirecting...`, 'success');
+      setTimeout(() => redirectToRole(role), 1200);
+    } catch (err) {
+      hideLoading();
+      showToast(err.message, 'error', 6000);
+    }
+  }
+
+  // Load live stats if contract is configured
+  async function loadStats() {
+    if (!dacvsWeb3.isConfigured()) return;
+    try {
+      const provider = new ethers.JsonRpcProvider(DACVS_CONFIG.RPC_URL);
+      const contract = new ethers.Contract(DACVS_CONFIG.CONTRACT_ADDRESS, DACVS_CONFIG.ABI, provider);
+      const [totalCerts, activeUnis] = await contract.getStats();
+      document.getElementById('stat-certs').textContent = totalCerts.toString();
+      document.getElementById('stat-unis').textContent = activeUnis.toString();
+    } catch { /* silent */ }
+  }
+  loadStats();
+</script>
+</body>
+</html>

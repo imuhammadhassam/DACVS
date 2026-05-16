@@ -1,0 +1,170 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8"/>
+  <meta name="viewport" content="width=device-width, initial-scale=1.0"/>
+  <title>Admin Dashboard — DACVS</title>
+  <link rel="stylesheet" href="../css/style.css"/>
+  <style>
+    .uni-row td:first-child { font-weight:600; color:var(--text-1); }
+    .actions-cell { display:flex; gap:6px; }
+    .input-with-btn { display:flex; gap:8px; }
+    .input-with-btn .form-control { flex:1; }
+  </style>
+</head>
+<body>
+<div class="page-wrap">
+
+  <!-- Sidebar -->
+  <aside class="sidebar">
+    <div class="sidebar-logo">
+      <div class="logo-icon">👑</div>
+      <div><div class="logo-text">DACVS Admin</div><div class="logo-sub">Super Administrator</div></div>
+    </div>
+    <nav class="sidebar-nav">
+      <div class="nav-label">Dashboard</div>
+      <div class="nav-item active" onclick="showSection('overview')">
+        <span class="nav-icon">📊</span> Overview
+      </div>
+      <div class="nav-item" onclick="showSection('universities')">
+        <span class="nav-icon">🏛️</span> Universities
+      </div>
+      <div class="nav-item" onclick="showSection('register')">
+        <span class="nav-icon">➕</span> Register University
+      </div>
+      <div class="nav-item" onclick="showSection('certificates')">
+        <span class="nav-icon">📜</span> All Certificates
+      </div>
+      <div class="nav-label">System</div>
+      <div class="nav-item" onclick="window.location.href='../index.html'">
+        <span class="nav-icon">🏠</span> Home
+      </div>
+      <div class="nav-item" onclick="disconnectWallet()">
+        <span class="nav-icon">🚪</span> Disconnect
+      </div>
+    </nav>
+    <div class="sidebar-footer" id="wallet-badge"></div>
+  </aside>
+
+  <!-- Main -->
+  <main class="main-content">
+
+    <!-- OVERVIEW -->
+    <div id="sec-overview">
+      <div class="dash-header">
+        <div class="dash-title">
+          <h2>Admin Overview</h2>
+          <p>System-wide statistics and controls</p>
+        </div>
+        <button class="btn btn-ghost btn-sm" onclick="loadAll()">↻ Refresh</button>
+      </div>
+
+      <div class="stats-grid">
+        <div class="stat-card">
+          <div class="stat-label">Total Certificates</div>
+          <div class="stat-value" id="s-certs">—</div>
+          <div class="stat-sub">Issued on-chain</div>
+          <div class="stat-icon">📜</div>
+        </div>
+        <div class="stat-card">
+          <div class="stat-label">Active Universities</div>
+          <div class="stat-value" id="s-unis">—</div>
+          <div class="stat-sub">Authorized issuers</div>
+          <div class="stat-icon">🏛️</div>
+        </div>
+        <div class="stat-card">
+          <div class="stat-label">Network</div>
+          <div class="stat-value" style="font-size:1rem;padding-top:8px" id="s-net">—</div>
+          <div class="stat-sub">Chain ID: <span id="s-chain">—</span></div>
+          <div class="stat-icon">⛓️</div>
+        </div>
+        <div class="stat-card">
+          <div class="stat-label">Contract Address</div>
+          <div class="stat-value" style="font-size:.75rem;word-break:break-all;padding-top:8px" id="s-addr">—</div>
+          <div class="stat-sub" onclick="copyToClipboard(document.getElementById('s-addr-full').value)" style="cursor:pointer">📋 Copy</div>
+          <input id="s-addr-full" type="hidden"/>
+        </div>
+      </div>
+
+      <div class="card">
+        <div class="card-header">
+          <span class="card-title"><span class="icon">🏛️</span> Registered Universities</span>
+          <button class="btn btn-primary btn-sm" onclick="showSection('register')">+ Register New</button>
+        </div>
+        <div id="uni-list-overview">
+          <div class="empty-state"><div class="loading-spinner" style="margin:0 auto"></div></div>
+        </div>
+      </div>
+    </div>
+
+    <!-- UNIVERSITIES LIST -->
+    <div id="sec-universities" style="display:none">
+      <div class="dash-header">
+        <div class="dash-title"><h2>Universities</h2><p>All registered academic institutions</p></div>
+        <button class="btn btn-primary btn-sm" onclick="showSection('register')">+ Register New</button>
+      </div>
+      <div class="card">
+        <div class="table-wrap" id="unis-table-wrap">
+          <div class="empty-state"><div class="loading-spinner" style="margin:0 auto"></div></div>
+        </div>
+      </div>
+    </div>
+
+    <!-- REGISTER UNIVERSITY -->
+    <div id="sec-register" style="display:none">
+      <div class="dash-header">
+        <div class="dash-title"><h2>Register University</h2><p>Add a new authorized institution</p></div>
+      </div>
+      <div class="card" style="max-width:560px">
+        <div class="alert alert-info">
+          <span>ℹ️</span>
+          <span>The university's MetaMask wallet address will become their issuer identity on-chain.</span>
+        </div>
+        <div class="form-group">
+          <label class="form-label">University Wallet Address *</label>
+          <input class="form-control" id="uni-wallet" placeholder="0x..." />
+          <div class="form-hint">The Ethereum address the university will use to issue certificates</div>
+        </div>
+        <div class="form-row">
+          <div class="form-group">
+            <label class="form-label">Full University Name *</label>
+            <input class="form-control" id="uni-name" placeholder="Air University, Islamabad" />
+          </div>
+          <div class="form-group">
+            <label class="form-label">Acronym</label>
+            <input class="form-control" id="uni-acronym" placeholder="AU" maxlength="10"/>
+          </div>
+        </div>
+        <button class="btn btn-primary" id="reg-btn" onclick="registerUniversity()">
+          🏛️ Register University
+        </button>
+      </div>
+    </div>
+
+    <!-- ALL CERTIFICATES -->
+    <div id="sec-certificates" style="display:none">
+      <div class="dash-header">
+        <div class="dash-title"><h2>All Certificates</h2><p>Every certificate issued on the blockchain</p></div>
+      </div>
+      <div class="card">
+        <div class="search-bar" style="margin-bottom:16px">
+          <span class="search-icon">🔍</span>
+          <input placeholder="Search by certificate ID..." id="cert-search" type="number" min="1"
+                 onkeydown="if(event.key==='Enter') lookupCert()"/>
+          <button class="btn btn-primary btn-sm" onclick="lookupCert()">Search</button>
+        </div>
+        <div id="cert-result"></div>
+      </div>
+    </div>
+
+  </main>
+</div>
+
+<script src="https://cdnjs.cloudflare.com/ajax/libs/ethers/6.7.0/ethers.umd.min.js"></script>
+<script src="../js/config.js"></script>
+<script src="../js/web3.js"></script>
+<script src="../js/ipfs.js"></script>
+<script src="../js/utils.js"></script>
+<script src="admin.js"></script>
+</body>
+</html>
